@@ -1,0 +1,10 @@
+Metadata-Version: 1.0
+Name: grid-pooling
+Version: 1.0
+Summary: points avg pooling in grid
+Home-page: UNKNOWN
+Author: UNKNOWN
+Author-email: UNKNOWN
+License: UNKNOWN
+Description: average pooling on grid, pointwise feature to cellwise feature
+Platform: UNKNOWN
