@@ -1,0 +1,3 @@
+[submodule "NerVE"]
+	path = NerVE
+	url = https://github.com/linx-prog/NerVE.git
