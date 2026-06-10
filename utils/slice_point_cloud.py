@@ -7,13 +7,13 @@ Dependencies:
     pip install open3d numpy
 
 Usage:
-    python slice_ply_grid.py --input large.ply --rows 3 --cols 3
+    python3 slice_point_cloud.py --input large.ply --rows 3 --cols 3
 
     # Custom output folder
-    python slice_ply_grid.py --input large.ply --rows 4 --cols 4 --output ./tiles
+    python3 slice_point_cloud.py --input large.ply --rows 4 --cols 4 --output ./tiles
 
     # Add overlap between tiles (useful to avoid edge artefacts)
-    python slice_ply_grid.py --input large.ply --rows 3 --cols 3 --overlap 0.05
+    python3 slice_point_cloud.py --input large.ply --rows 3 --cols 3 --overlap 0.05
 """
 
 import argparse

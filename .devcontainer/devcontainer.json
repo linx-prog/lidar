@@ -1,0 +1,6 @@
+{
+  "name": "jupyter-dev",
+  "image": "lidar:latest",
+  "forwardPorts": [8888],
+  "postStartCommand": "jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root"
+}

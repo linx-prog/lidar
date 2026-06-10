@@ -1,11 +1,14 @@
 """
 Visualize a PLY file using Open3D
-Usage: python visualize_ply.py --input your_file.ply
+Usage: python visualize_point_cloud.py --input your_file.ply
 """
 
 import argparse
 import numpy as np
 import open3d as o3d
+import matplotlib
+matplotlib.use("Agg")  # headless backend, no display needed
+import matplotlib.pyplot as plt
 
 
 def load_ply(path):
@@ -88,6 +91,48 @@ def visualize(geometry, geo_type, show_normals=False, background="dark"):
     vis.destroy_window()
 
 
+def render_to_png(geometry, geo_type, output_path, background="dark", width=1280, height=800):
+    print(f"Rendering to PNG: {output_path}")
+
+    bg_color = "0.1" if background == "dark" else "white"
+    fg_color = "white" if background == "dark" else "black"
+
+    dpi = 100
+    fig = plt.figure(figsize=(width / dpi, height / dpi), dpi=dpi, facecolor=bg_color)
+    ax = fig.add_subplot(111, projection="3d", facecolor=bg_color)
+    ax.tick_params(colors=fg_color)
+    for spine in ax.spines.values():
+        spine.set_edgecolor(fg_color)
+
+    if geo_type == "pointcloud":
+        pts = np.asarray(geometry.points)
+        if geometry.has_colors():
+            colors = np.asarray(geometry.colors)
+        else:
+            z = pts[:, 2]
+            z_norm = (z - z.min()) / (z.max() - z.min() + 1e-12)
+            colors = np.stack([z_norm, np.zeros_like(z_norm), 1 - z_norm], axis=1)
+        ax.scatter(pts[:, 0], pts[:, 1], pts[:, 2], c=colors, s=0.5)
+    else:
+        verts = np.asarray(geometry.vertices)
+        tris = np.asarray(geometry.triangles)
+        from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+        mesh_tris = verts[tris]
+        poly = Poly3DCollection(mesh_tris, alpha=0.8, edgecolor="none")
+        poly.set_facecolor([0.7, 0.7, 0.7])
+        ax.add_collection3d(poly)
+        ax.auto_scale_xyz(verts[:, 0], verts[:, 1], verts[:, 2])
+
+    ax.set_xlabel("X", color=fg_color)
+    ax.set_ylabel("Y", color=fg_color)
+    ax.set_zlabel("Z", color=fg_color)
+
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=dpi, facecolor=bg_color)
+    plt.close(fig)
+    print(f"Saved: {output_path}")
+
+
 def main():
     p = argparse.ArgumentParser(description="Visualize a PLY file with Open3D")
     p.add_argument("--input",      required=True,         help="Path to .ply file")
@@ -95,6 +140,7 @@ def main():
     p.add_argument("--show_normals", action="store_true", help="Show normal vectors")
     p.add_argument("--background", choices=["dark", "white"], default="dark",
                    help="Background colour (default dark)")
+    p.add_argument("--output", default=None, help="Save render to PNG instead of opening viewer")
     args = p.parse_args()
 
     geometry, geo_type = load_ply(args.input)
@@ -104,9 +150,12 @@ def main():
     else:
         geometry = prepare_mesh(geometry)
 
-    visualize(geometry, geo_type,
-              show_normals=args.show_normals,
-              background=args.background)
+    if args.output:
+        render_to_png(geometry, geo_type, args.output, background=args.background)
+    else:
+        visualize(geometry, geo_type,
+                  show_normals=args.show_normals,
+                  background=args.background)
 
 
 if __name__ == "__main__":
